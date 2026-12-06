@@ -1,24 +1,26 @@
-# Virtual Environment
-venv/
-.venv/
-env/
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Environment Variables & Secrets
-.env
-*.env.local
-
-# Node & Frontend
 node_modules/
 dist/
-build/
-.npm
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
 *.log
-
-# IDE & OS
-.vscode/
-.idea/
+*.pid
+*.zip
+*.dump
+*.sql.gz
+uploads/*
+!uploads/.gitkeep
+backups/*
+!backups/.gitkeep
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+backend/prisma/dev.db
+frontend/.vite/
+tmp/
+.portex-data/

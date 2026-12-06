@@ -1,0 +1,11 @@
+{
+  "info": { "name": "PORTEX API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8080/api/v1" }, { "key": "accessToken", "value": "" }],
+  "item": [
+    { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"PortexDemo2026!\"}" }, "url": "{{baseUrl}}/auth/login" } },
+    { "name": "Dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/dashboard" } },
+    { "name": "Containers", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/containers?page=1&pageSize=25" } },
+    { "name": "Yard map", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/yard/map" } },
+    { "name": "Gate out", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"containerVisitId\":\"replace\",\"truckId\":\"replace\",\"driverId\":\"replace\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000001\"}" }, "url": "{{baseUrl}}/gate/out" } }
+  ]
+}

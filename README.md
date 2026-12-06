@@ -1,207 +1,254 @@
-# 🌐 L.I.N.K. (Logistics Intelligence Network Kernel)
-### Middle East Multi-Modal Digital Twin & Strategic Risk Intelligence Platform
+<div align="center">
 
-[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/Frontend-React%2018-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
-[![Mapbox](https://img.shields.io/badge/Geospatial-Mapbox%20GL%20JS-000000.svg?logo=mapbox&logoColor=white)](https://www.mapbox.com/)
-[![Neo4j](https://img.shields.io/badge/Graph%20DB-Neo4j%20AuraDB-008CC1.svg?logo=neo4j&logoColor=white)](https://neo4j.com/)
-[![NetworkX](https://img.shields.io/badge/Routing-NetworkX-00599C.svg)](https://networkx.org/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+# PORTEX
 
----
+### A full-stack Terminal Operating System demonstration
 
-## 📌 Executive Overview
+Operational workflows for vessels, containers, yard planning, gates, customs, equipment, finance, maintenance, reporting, and administration—all backed by PostgreSQL.
 
-**L.I.N.K. (Logistics Intelligence Network Kernel)** is an enterprise-grade digital twin and geopolitical decision intelligence platform tailored for the **Middle East & Red Sea / Arabian Gulf maritime and aerial theaters**. 
+[![CI](https://github.com/SaadRimeh/PORTEX/actions/workflows/ci.yml/badge.svg)](https://github.com/SaadRimeh/PORTEX/actions/workflows/ci.yml)
+![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933?logo=node.js&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 
-The system continuously models multi-modal supply chains—encompassing commercial container shipping, oil tankers, civil aviation, air defense/reconnaissance missions, strategic energy refineries, and regional land bridge corridors—as a high-performance **Directed Graph**. When geopolitical escalations, maritime blockades, or missile strikes occur, L.I.N.K. autonomously recalculates optimal resilient corridors, orchestrates emergency air diversions, triggers maritime transshipment maneuvers, and generates actionable military-grade intelligence dossiers.
+[Quick start](#quick-start-windows--no-docker) · [Features](#features) · [Architecture](#architecture) · [Demo accounts](#demo-accounts) · [Documentation](#documentation)
 
----
+</div>
 
-## 🏗️ System Architecture
+![PORTEX terminal control center](docs/images/dashboard.png)
 
-```mermaid
-graph TD
-    subgraph FEEDS["Data Feeds and External Intelligence"]
-        OPENSKY["OpenSky Network API<br/>Real-time Middle East ADS-B Telemetry"]
-        AIS["Live Maritime AIS Feed<br/>Tankers, VLCCs and Cargo Vessels"]
-        ACLED["ACLED Conflict Hazards<br/>Geopolitical Hazard Polygons"]
-        ENERGY_SRC["Energy Infrastructure Feed<br/>Ras Tanura, Yanbu, Jizan, Mina Al-Ahmadi"]
-    end
+> [!IMPORTANT]
+> PORTEX is a portfolio and technical demonstration system built with fictional data. It is not a certified production TOS, vessel stability tool, customs gateway, financial platform, or safety system.
 
-    subgraph BACKEND["Backend Core - FastAPI and Graph Engine"]
-        API["FastAPI Core Server :8000"]
-        GRAPH["Graph Service and NetworkX Engine<br/>Multi-Modal Cost and Dijkstra Optimization"]
-        COLLISION["Shapely Geospatial Collision Engine<br/>Polygon-LineString Interdiction and Vector Divert"]
-        DECISION["Decision Intelligence Evaluator<br/>Autonomous Risk Scenarios and Recommendations"]
-        ENERGY_KERNEL["Energy Intelligence and Kinetic Strike Engine<br/>Vulnerability Scoring and Evacuation Radius"]
-        NEO4J[("Neo4j AuraDB Graph Twin<br/>Ports, Hubs, Chokepoints, Corridors")]
-    end
+## Why PORTEX?
 
-    subgraph FRONTEND["Tactical Frontend - Vite and React 18"]
-        MAP["Mapbox GL Dark-v11 3D Canvas<br/>Dashed Arcs, Blast Zones, Flight Vectors"]
-        HUD["Live 360 Tactical Radar HUD<br/>Air and Naval Target Tracking and Sweeper"]
-        ENERGY_DECK["Energy and Infrastructure Intelligence Deck<br/>Simulated Kinetic Strikes and Strategic Reserves"]
-        CTRL["Operational Domain Control Panel<br/>Maritime, Air, Defense, Land, Energy, Unified"]
-        DOSSIER["Telemetry Dossier Drawer<br/>Real-time Squawk, Speed, Safe Haven Guidance"]
-    end
+PORTEX demonstrates how a modern terminal operating platform can coordinate complex, permission-sensitive workflows without relying on hosted services. The application runs locally, persists all operational state in PostgreSQL, supports English and Arabic/RTL, and provides deterministic demo data for repeatable evaluation.
 
-    OPENSKY --> API
-    AIS --> API
-    ACLED --> API
-    ENERGY_SRC --> API
-    API --> GRAPH
-    API --> COLLISION
-    API --> DECISION
-    API --> ENERGY_KERNEL
-    GRAPH <--> NEO4J
-    API <--> MAP
-    API <--> HUD
-    API <--> ENERGY_DECK
-    API <--> CTRL
-    API <--> DOSSIER
-```
+The backend is a strict TypeScript modular monolith with transactional domain operations. The frontend is a responsive React workspace with live database KPIs, operational tables, vessel planning, and an interactive Konva yard map. Authentication, authorization, organization isolation, auditability, concurrency rules, and idempotency are enforced on the server—not only in the interface.
 
----
+## Features
 
-## ⚡ Core Operational Capabilities
+| Area | Implemented capabilities |
+|---|---|
+| **Identity & security** | Argon2id passwords, short-lived JWT access tokens, rotating HttpOnly refresh sessions, lockout, session revocation, database-backed RBAC, organization scoping, audit records, user activation and password reset |
+| **Containers** | Physical container/visit separation, ISO 6346 validation, import/export/transshipment lifecycles, search, filters, histories, holds, reefer readings, CSV export, and duplicate prevention |
+| **Yard operations** | Terminal/block/slot hierarchy, live interactive map, ranked slot recommendations, atomic placement and relocation, stack support, top-access retrieval, reefer/hazardous/restricted-slot checks |
+| **Vessels & berths** | Vessel registry, IMO validation, visit planning, move summaries, 14-day berth Gantt, reservation create/edit/cancel, capacity checks, buffers, and database-enforced overlap prevention |
+| **Gate & customs** | Appointments, idempotent gate-in/out, eligibility checks, declarations, multiple simultaneous holds/releases, status history, and organization isolation |
+| **Equipment & maintenance** | Equipment registry, state tracking, exclusive active assignments, maintenance work orders, operating hours, downtime, and operational work-order histories |
+| **Finance** | Decimal tariffs, immutable issued invoices, line items, partial/full idempotent payments, balances, concurrency-safe overpayment prevention, and scoped finance reporting |
+| **Realtime & reporting** | Authenticated Socket.IO rooms, transactional outbox, organization-safe events, persistent notifications, live KPIs, CSV formula neutralization, and limited EDI preview |
+| **User experience** | Responsive desktop-first interface, English/Arabic RTL, dark mode, accessible form alternatives, live connection state, charts, tables, and role-aware navigation |
+| **Operations & QA** | One-click Windows startup, local backup/restore verification, Docker Compose topology, Nginx, CI, Vitest, PostgreSQL integration tests, Playwright, and k6 scenarios |
 
-### 1. 🛡️ Defense & Reconnaissance Operations (دفاع واستطلاع)
-- Dedicated tracking and monitoring of airborne early warning (AEW&C), maritime patrol, and electronic surveillance assets across Middle Eastern airspace.
-- **Active Reconnaissance Assets Tracked**:
-  - `NATO-AWACS-04` (Boeing E-3A Sentry AWACS)
-  - `RSAF-AEW-02` (Royal Saudi Air Force E-3A Sentry)
-  - `PATROL-POSEIDON-8` (Boeing P-8A Poseidon Maritime Surveillance)
-  - `USAF-RC135-RIVET` (Boeing RC-135V Rivet Joint Electronic Recon)
-  - `UAE-GLOBALEYE-1` (Bombardier GlobalEye AEW&C)
-  - `FORTE-11-RECON` (Northrop Grumman RQ-4 Global Hawk)
-  - `VIP-GULFSTREAM-1` (Executive Government Aircraft)
-- High-visibility tactical purple indicators, squawk transponder tracking (`7777`, `7776`, etc.), and dedicated sidebar filters synchronized with the map.
+## Product views
 
-### 2. ✈️ Flight Corridor Visualization & Single-Flight Isolation (`- - - - -`)
-- Over 130 simultaneous live and operational aircraft rendered as 3D curved geodesic arcs across the region.
-- All flight corridors styled as distinctive dashed lines (`- - - - - - - - - - - -`).
-- **Focus & Isolate Interaction**: Clicking any aircraft isolates its single dashed trajectory while instantaneously concealing all other trajectories. Re-clicking the aircraft or clicking the map canvas restores the global trajectory view.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/yard-map.png" alt="Interactive PORTEX yard map"></td>
+    <td width="50%"><img src="docs/images/berth-schedule.png" alt="PORTEX berth scheduling Gantt"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Interactive yard control</strong></td>
+    <td align="center"><strong>Live berth planning</strong></td>
+  </tr>
+</table>
 
-### 3. 🎯 360° Tactical Military Radar Scope (HUD)
-- Canvas-rendered circular radar sweep with customizable range rings ($200$ NM, $400$ NM, $600$ NM, $800$ NM).
-- Independent tracking filters: **كافة الأهداف (All Contacts)**, **طيران جوي (Air Traffic)**, **دفاع واستطلاع (Defense & Recon)**, and **أهداف بحرية (Naval AIS)**.
-- Target acquisition lock with live coordinates, altitude, heading, and distance-to-center metrics.
-
-### 4. 🛢️ Strategic Energy & Infrastructure Defense Kernel
-- Direct monitoring of Gulf & Red Sea critical petroleum hubs: **Ras Tanura (Saudi Arabia)**, **Yanbu Petrochemical Complex**, **Mina Al-Ahmadi (Kuwait)**, **Das Island (UAE)**, and **Ras Laffan LNG Terminal (Qatar)**.
-- **Simulated Kinetic Strike Module**: Calculates real-time blast radius ($45$ km evacuation zone), infrastructure outage percentage, oil supply disruption volume ($1.8$M bpd), and recommends immediate strategic reserves pipeline diversions (e.g. Petroline East-West pipeline to Yanbu).
-
-### 5. 🚢 Naval Fleet Tracking & Chokepoint Rerouting
-- Live monitoring of crude oil carriers, LNG tankers, container vessels, and chemical carriers passing through the **Strait of Hormuz**, **Bab el-Mandeb**, and the **Suez Canal**.
-- Automated emergency anchorage orders when proximity to active conflict zones exceeds safe maritime security thresholds.
-
----
-
-## 🕹️ Geopolitical Crisis Scenarios
-
-| Scenario ID | Name | Trigger Event | Autonomous Algorithmic Response |
-| :--- | :--- | :--- | :--- |
-| **Scenario 1** | **Strait of Hormuz Closure** | Naval mining & drone swarm harassment blocking Persian Gulf exit | Cargo is automatically diverted to Salalah / Fujairah; container freight converted into Saudi Land Bridge rail/truck convoys directly to Dammam & Riyadh. |
-| **Scenario 2** | **Airspace Conflict Hazard** | Kinetic surface-to-air missile exchange over Western Iran / Syria | Shapely collision engine intercepts route; issues emergency in-flight turn directive toward nearest certified Safe Haven (Amman AMM or Baghdad BGW). |
-| **Scenario 3** | **Turkish Lifeline Corridor** | Southern maritime routes interdicted in Gulf of Aden | System opens Mediterranean transit through the Port of Mersin, routing overland via Gaziantep, Zakho (Ibrahim Khalil border), and Baghdad into the Gulf. |
-
----
-
-## 📂 Repository Structure
-
-Each subdirectory includes an exhaustive, dedicated documentation file:
-
-```
-L.I.N.K./
-├── README.md                      # Primary project overview & architecture (This file)
-├── backend/                       # FastAPI core server & graph execution layer
-│   ├── README.md                  # Backend architecture, requirements & endpoints
-│   ├── config.py                  # Environment configurations & API secrets
-│   ├── main.py                    # REST API endpoints & route handlers
-│   ├── db/                        # Neo4j client & driver connection management
-│   ├── models/                    # Pydantic data validation schemas
-│   └── services/                  # Algorithmic and intelligence services
-│       └── README.md              # Deep dive into all 8 intelligence services
-├── database/                      # Neo4j graph database definitions
-│   ├── README.md                  # Cypher seed schemas, nodes & relationships
-│   └── schema_and_seed.cypher     # Production graph seed script
-├── frontend/                      # Vite + React 18 digital twin application
-│   ├── README.md                  # Frontend setup, styling system & dependencies
-│   ├── index.html                 # App shell entry point
-│   ├── src/                       # React components & application state
-│   │   ├── App.jsx                # Global state orchestrator
-│   │   └── components/            # Interactive Deck.gl & Mapbox components
-│   │       └── README.md          # Comprehensive UI component breakdown
-└── tests/                         # Automated verification & test suites
-    └── README.md                  # Test execution instructions & scenario coverage
-```
-
----
-
-## 🚀 Quickstart & Installation
+## Quick start: Windows — no Docker
 
 ### Prerequisites
-- **Python**: 3.10+ (Tested on Python 3.12 / 3.14)
-- **Node.js**: 18.0+ (with npm)
-- **Mapbox API Token**: Free token from [Mapbox](https://www.mapbox.com/)
-- **Neo4j** (Optional): Local instance or Neo4j AuraDB free cloud instance (Fallback mock twin included)
 
-### 1. Clone Repository
-```bash
-git clone https://github.com/SaadRimeh/L.I.N.K.-Logistics-Intelligence-Network-Kernel-.git
-cd "L.I.N.K.-Logistics-Intelligence-Network-Kernel-"
-```
+- Windows 10/11
+- [Node.js 24+](https://nodejs.org/)
+- npm 11+
+- PostgreSQL 17 installed in the default location: `C:\Program Files\PostgreSQL\17`
 
-### 2. Backend Setup
-```bash
-cd backend
-python -m venv venv
-# On Windows:
-.\venv\Scripts\activate
-# On Linux/macOS:
-# source venv/bin/activate
+### Run
 
-pip install -r requirements.txt
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
-```
-*Backend API documentation available at `http://127.0.0.1:8000/docs`.*
-
-### 3. Frontend Setup
-In a new terminal window:
-```bash
-cd frontend
+```powershell
+git clone https://github.com/SaadRimeh/PORTEX.git
+cd PORTEX
 npm install
-# Set Mapbox token in frontend/.env:
-# VITE_MAPBOX_TOKEN=pk.your_mapbox_token_here
+./START.bat
+```
+
+`START.bat` performs the complete local setup:
+
+1. creates private Git-ignored settings in `.env.local`;
+2. initializes a dedicated PostgreSQL cluster under `.portex-data/postgres`;
+3. applies Prisma migrations and loads deterministic fictional data;
+4. starts the API on port `3000` and frontend on port `5173`;
+5. waits for both health checks and opens the browser.
+
+Open **http://localhost:5173**. Use `STOP.bat` to stop all PORTEX-managed processes without deleting data. Re-running START is safe and does not create duplicate services.
+
+### One-click backup
+
+Run `BACKUP.bat` to create:
+
+- a PostgreSQL custom-format dump;
+- an uploads archive;
+- a SHA-256 verification manifest.
+
+Artifacts are written to the Git-ignored `backups/` directory. A dump can be verified non-destructively in an isolated temporary database:
+
+```powershell
+./scripts/verify-backup-restore.ps1 -BackupPath ./backups/portex-<timestamp>.dump
+```
+
+## Demo accounts
+
+All fictional demo accounts use the password **`PortexDemo2026!`**.
+
+| Username | Role | Suggested evaluation scenario |
+|---|---|---|
+| `admin` | Super administrator | Manage users, reset credentials, inspect permissions, health, KPIs, and audit history |
+| `operations` | Operations manager | Monitor terminal activity, containers, vessel calls, equipment, and work orders |
+| `yard` | Yard operator | Inspect blocks, review slot recommendations, place or relocate a container |
+| `gate` | Gate operator | Process an eligible truck/container gate-in or gate-out and observe hold blocking |
+| `planner` | Vessel planner | Register a vessel visit and create, edit, or cancel a berth reservation |
+| `finance` | Finance officer | Inspect invoices and record partial/full idempotent payments |
+| `auditor` | Auditor | Review authorized read-only operational, financial, security, and audit records |
+| `maintenance` | Maintenance officer | Review equipment and progress maintenance work orders |
+| `customs` | Customs officer | Submit a declaration, place a customs hold, and issue an authorized release |
+| `agent` | Shipping agent | Verify strict access to records belonging only to the agent's organization |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser[React browser client] -->|REST + Socket.IO| API[Express modular monolith]
+    API --> Auth[Auth / RBAC / organization scope]
+    API --> Domain[Operational domain services]
+    Auth --> PostgreSQL[(PostgreSQL 17)]
+    Domain --> PostgreSQL
+    Domain --> Outbox[Transactional outbox]
+    Outbox --> Browser
+    API -. optional multi-process fan-out .-> Redis[(Redis)]
+    Worker[BullMQ worker] -. scheduled jobs .-> Redis
+    Worker --> PostgreSQL
+```
+
+PostgreSQL is authoritative. Redis is optional for the native single-backend setup and is used by the containerized topology for Socket.IO fan-out and BullMQ jobs. Operational transactions never rely on Redis for durable state.
+
+### Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query/Table, React Router, Zustand, React Hook Form, Zod, Recharts, React Konva, i18next, Socket.IO Client |
+| Backend | Node.js 24, Express 5, TypeScript, Prisma, Zod, Socket.IO, BullMQ, Pino, Swagger/OpenAPI |
+| Data | PostgreSQL 17, Redis 7.4 in the multi-process topology |
+| Security | Argon2id, JOSE/JWT, HttpOnly refresh cookies, Helmet, CORS, rate limiting, server-side RBAC and resource authorization |
+| Quality | Vitest, Supertest, Playwright, k6, ESLint, strict TypeScript, GitHub Actions |
+| Deployment | Native Windows launcher, Docker Compose, Nginx, persistent storage, backup/restore tooling |
+
+## Data and transactional guarantees
+
+- PostgreSQL constraints prevent duplicate yard occupancy and overlapping buffered berth reservations.
+- Serializable yard moves lock container and stack state before placement or retrieval.
+- Payment and gate operations support idempotency keys and reject payload reuse.
+- Concurrent overpayment cannot create a negative invoice balance.
+- Active equipment assignments are protected by partial uniqueness.
+- Container, customs, finance, report, dashboard, and realtime access is organization-scoped for agents.
+- Credential changes revoke active sessions and create non-sensitive audit records.
+
+See [Business Rules](docs/BUSINESS_RULES.md), [Database Design](docs/DATABASE.md), and [Security](docs/SECURITY.md) for details.
+
+## Optional Docker topology
+
+For the full PostgreSQL + Redis + backend + worker + frontend + Nginx topology:
+
+```bash
+cp .env.example .env
+# Replace every CHANGE_ME value before continuing.
+docker compose up --build --wait
+```
+
+Open **http://localhost:8080**. Docker volumes preserve PostgreSQL, Redis, and uploaded documents. Never use `docker compose down -v` without a verified backup and explicit data-loss approval.
+
+## Development
+
+```bash
+npm install
+npm run db:generate
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
-*Web application available at `http://localhost:5173/`.*
 
-### 4. Running Verification Test Suites
+Useful endpoints:
+
+- Frontend: `http://localhost:5173`
+- Readiness: `http://localhost:3000/health/ready`
+- Liveness: `http://localhost:3000/health/live`
+- Swagger UI: `http://localhost:3000/api/docs`
+
+## Testing and verification
+
 ```bash
-python tests/test_step2.py
-python tests/test_step3.py
-python tests/test_step4_live_features.py
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx playwright test
 ```
 
----
+Current verified workspace results:
 
-## 📡 Core API Reference Summary
+- strict backend and frontend type checks: **pass**;
+- zero-warning ESLint: **pass**;
+- unit/component suite: **19 backend + 2 frontend tests pass**;
+- seeded PostgreSQL acceptance suite: **11 tests pass**;
+- Playwright: **3 tests pass**, including authenticated realtime propagation between two isolated browser sessions;
+- native START → STOP → START persistence drill: **pass**;
+- custom-format backup and isolated restore verification: **pass**.
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/network` | Retrieves the full Neo4j digital twin topology (nodes, edges, capacities). |
-| `GET` | `/api/flights/live` | Returns live Middle East flight telemetry classified by commercial, cargo, and defense. |
-| `GET` | `/api/vessels/live` | Returns maritime AIS vessel coordinates, cargo type, and threat alerts. |
-| `GET` | `/api/energy/facilities` | Returns all critical energy refineries, LNG terminals, and operational statuses. |
-| `POST`| `/api/route/optimize` | Calculates optimal multi-modal path with constraint weighting (time vs cost vs risk). |
-| `POST`| `/api/flight/emergency-divert` | Computes in-flight evasive vector toward nearest safe-haven airport. |
-| `POST`| `/api/scenario/simulate` | Triggers geopolitical stress scenarios (Hormuz closure, Airspace interdiction). |
-| `GET` | `/api/intelligence/evaluate` | Evaluates holistic network risk index and generates autonomous directives. |
+Database-only tests are opt-in to protect developer databases. See [Testing](docs/TESTING.md) and the evidence ledger in [PROGRESS.md](PROGRESS.md). Capacity claims are intentionally withheld until k6 is run on documented target hardware.
 
----
+## Project structure
 
-## 📜 License
+```text
+PORTEX/
+├── backend/
+│   ├── prisma/              # Schema, migration, deterministic seed
+│   ├── src/                 # API, modules, auth, sockets, jobs, infrastructure
+│   └── tests/               # Unit and PostgreSQL integration tests
+├── frontend/
+│   └── src/                 # Pages, components, API client, stores, localization
+├── docs/                    # Architecture, security, manuals, operations, testing
+├── e2e/                     # Playwright browser acceptance tests
+├── infrastructure/          # Nginx and container backup assets
+├── load-tests/              # k6 scenarios
+├── scripts/                 # Native start/stop/backup and capture utilities
+├── docker-compose.yml
+├── START.bat / STOP.bat
+└── PROGRESS.md              # Evidence-backed implementation ledger
+```
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full details.
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) · [ERD](docs/ERD.md) · [Database](docs/DATABASE.md)
+- [API](docs/API.md) · [RBAC](docs/RBAC.md) · [Business rules](docs/BUSINESS_RULES.md)
+- [Security](docs/SECURITY.md) · [Deployment](docs/DEPLOYMENT.md) · [Backup and recovery](docs/BACKUP_RESTORE.md)
+- [Testing](docs/TESTING.md) · [Performance](docs/PERFORMANCE.md) · [Limitations](docs/LIMITATIONS.md)
+- [English user manual](docs/USER_MANUAL_EN.md) · [Arabic user manual](docs/USER_MANUAL_AR.md)
+- [Demo guide](docs/DEMO_GUIDE.md) · [Technical interview guide](docs/TECHNICAL_INTERVIEW.md)
+- [Postman collection](docs/postman_collection.json)
+
+## Roadmap
+
+The remaining demonstration extensions are tracked transparently in [PROGRESS.md](PROGRESS.md), including:
+
+- optional TOTP and recovery codes;
+- physical multi-cell reservations for 40/45-foot containers;
+- weighbridge records and printable EIR/gate-pass templates;
+- credit notes, printable invoice/receipt PDFs, and spare-parts consumption;
+- missed-event replay, notification preferences, and additional report formats;
+- measured k6 capacity runs on documented hardware.
+
+## Responsible use
+
+Hazardous segregation, EDI, customs, weighbridge, reefer sensors, OCR/RFID, accounting, PDF generation, and hardware adapters remain simulations or interfaces until real specifications, credentials, devices, and formal acceptance tests are supplied. Application audit records are append-only through the API, but a privileged database administrator can still alter database state.
+
+All names, organizations, vessel calls, container movements, payments, drivers, and operational records in the seed are fictional.

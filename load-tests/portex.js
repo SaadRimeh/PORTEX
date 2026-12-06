@@ -1,0 +1,6 @@
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+export const options = { scenarios: { smoke: { executor: 'constant-vus', vus: Number(__ENV.VUS || 50), duration: __ENV.DURATION || '30s' } }, thresholds: { http_req_failed: ['rate<0.01'], http_req_duration: ['p(95)<750', 'p(99)<1500'] } };
+const base = __ENV.BASE_URL || 'http://localhost:8080/api/v1';
+export function setup() { const response = http.post(`${base}/auth/login`, JSON.stringify({ username: __ENV.USERNAME || 'operations', password: __ENV.PASSWORD || 'PortexDemo2026!' }), { headers: { 'Content-Type':'application/json' } }); check(response, { 'login succeeds': (r) => r.status === 200 }); return { token: response.json('data.accessToken') }; }
+export default function (data) { const headers = { Authorization: `Bearer ${data.token}` }; const dashboard = http.get(`${base}/dashboard`, { headers }); check(dashboard, { 'dashboard 200': (r) => r.status === 200 }); const containers = http.get(`${base}/containers?page=1&pageSize=25&search=`, { headers }); check(containers, { 'search 200': (r) => r.status === 200 }); const yard = http.get(`${base}/yard/map`, { headers }); check(yard, { 'yard 200': (r) => r.status === 200 }); sleep(1); }

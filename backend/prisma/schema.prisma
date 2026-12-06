@@ -1,0 +1,775 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContainerCategory {
+  IMPORT
+  EXPORT
+  TRANSSHIPMENT
+  EMPTY
+}
+
+enum ContainerOperationalStatus {
+  EXPECTED
+  BOOKED
+  ARRIVED
+  GATE_IN
+  DISCHARGED
+  IN_YARD
+  READY_TO_LOAD
+  LOADED
+  RELEASED
+  GATE_OUT
+  DEPARTED
+}
+
+enum CustomsStatus {
+  NOT_SUBMITTED
+  PENDING
+  INSPECTION_REQUIRED
+  UNDER_INSPECTION
+  APPROVED
+  REJECTED
+}
+
+enum PaymentStatus {
+  UNCLEARED
+  PARTIALLY_PAID
+  CLEARED
+}
+
+enum HoldType {
+  CUSTOMS
+  FINANCIAL
+  OPERATIONAL
+  SECURITY
+  DAMAGE
+  DOCUMENTATION
+}
+
+enum HoldStatus {
+  ACTIVE
+  RELEASED
+}
+
+enum VisitStatus {
+  PLANNED
+  ARRIVED
+  OPERATING
+  COMPLETED
+  CANCELLED
+}
+
+enum EquipmentState {
+  AVAILABLE
+  ASSIGNED
+  OPERATING
+  IDLE
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum WorkOrderStatus {
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  VOID
+}
+
+enum GateDirection {
+  IN
+  OUT
+}
+
+enum AppointmentStatus {
+  PENDING
+  APPROVED
+  ARRIVED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum NotificationSeverity {
+  INFO
+  SUCCESS
+  WARNING
+  CRITICAL
+}
+
+model Organization {
+  id          String                   @id @default(cuid())
+  code        String                   @unique
+  name        String
+  type        String
+  active      Boolean                  @default(true)
+  memberships OrganizationMembership[]
+  containers  Container[]
+  invoices    Invoice[]
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+}
+
+model User {
+  id                String                   @id @default(cuid())
+  username          String                   @unique
+  displayName       String
+  passwordHash      String
+  active            Boolean                  @default(true)
+  failedLoginCount  Int                      @default(0)
+  lockedUntil       DateTime?
+  passwordChangedAt DateTime                 @default(now())
+  version           Int                      @default(1)
+  roles             UserRole[]
+  memberships       OrganizationMembership[]
+  refreshSessions   RefreshSession[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  deletedAt         DateTime?
+
+  @@index([active, deletedAt])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  name        String
+  description String?
+  system      Boolean          @default(false)
+  users       UserRole[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  description String
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId      String
+  permissionId String
+  role        Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission  Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([roleId, permissionId])
+}
+
+model OrganizationMembership {
+  userId         String
+  organizationId String
+  title          String?
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@id([userId, organizationId])
+  @@index([organizationId])
+}
+
+model RefreshSession {
+  id            String    @id @default(cuid())
+  userId        String
+  tokenHash     String    @unique
+  familyId      String
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  replacedById  String?
+  ipAddress     String?
+  userAgent     String?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  @@index([userId, familyId])
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  username  String
+  success   Boolean
+  reason    String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  @@index([username, createdAt])
+}
+
+model ShippingLine {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  active    Boolean  @default(true)
+  vessels   Vessel[]
+  containers Container[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Vessel {
+  id             String       @id @default(cuid())
+  name           String
+  imoNumber      String       @unique
+  mmsi           String?
+  callSign       String?
+  flag           String?
+  type           String?
+  loaMeters      Decimal      @db.Decimal(8, 2)
+  beamMeters     Decimal?     @db.Decimal(8, 2)
+  draftMeters    Decimal      @db.Decimal(6, 2)
+  teuCapacity    Int?
+  shippingLineId String?
+  shippingLine   ShippingLine? @relation(fields: [shippingLineId], references: [id])
+  visits         VesselVisit[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  @@index([name])
+}
+
+model Berth {
+  id          String               @id @default(cuid())
+  code        String               @unique
+  name        String
+  lengthMeters Decimal              @db.Decimal(8, 2)
+  maxDraftMeters Decimal            @db.Decimal(6, 2)
+  active      Boolean              @default(true)
+  reservations BerthReservation[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+}
+
+model VesselVisit {
+  id                  String       @id @default(cuid())
+  vesselId            String
+  voyageNumber        String
+  eta                  DateTime
+  etd                  DateTime
+  actualArrival        DateTime?
+  actualDeparture      DateTime?
+  status               VisitStatus @default(PLANNED)
+  expectedImport       Int         @default(0)
+  expectedExport       Int         @default(0)
+  expectedTransshipment Int        @default(0)
+  completedMoves       Int         @default(0)
+  version              Int         @default(1)
+  vessel               Vessel      @relation(fields: [vesselId], references: [id])
+  reservations         BerthReservation[]
+  containerVisits      ContainerVisit[]
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  @@unique([vesselId, voyageNumber])
+  @@index([eta, etd])
+  @@index([status])
+}
+
+model BerthReservation {
+  id            String      @id @default(cuid())
+  berthId       String
+  vesselVisitId String
+  startsAt      DateTime
+  endsAt        DateTime
+  bufferMinutes Int         @default(30)
+  status        String      @default("CONFIRMED")
+  berth         Berth       @relation(fields: [berthId], references: [id])
+  vesselVisit   VesselVisit @relation(fields: [vesselVisitId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  @@unique([vesselVisitId])
+  @@index([berthId, startsAt, endsAt])
+}
+
+model Container {
+  id               String        @id @default(cuid())
+  number           String        @unique
+  isoSizeType      String
+  sizeFeet         Int
+  heightCode       String
+  equipmentType    String
+  tareKg           Decimal?      @db.Decimal(12, 3)
+  shippingLineId   String?
+  ownerOrganizationId String?
+  shippingLine     ShippingLine? @relation(fields: [shippingLineId], references: [id])
+  ownerOrganization Organization? @relation(fields: [ownerOrganizationId], references: [id])
+  visits           ContainerVisit[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  deletedAt        DateTime?
+  @@index([ownerOrganizationId])
+}
+
+model ContainerVisit {
+  id                 String                     @id @default(cuid())
+  containerId        String
+  vesselVisitId      String?
+  category           ContainerCategory
+  operationalStatus  ContainerOperationalStatus
+  customsStatus      CustomsStatus              @default(NOT_SUBMITTED)
+  paymentStatus      PaymentStatus              @default(UNCLEARED)
+  damageStatus       String                     @default("NONE")
+  billOfLading       String?
+  bookingNumber      String?
+  sealNumber         String?
+  grossWeightKg      Decimal?                   @db.Decimal(12, 3)
+  vgmWeightKg        Decimal?                   @db.Decimal(12, 3)
+  cargoDescription   String?
+  origin             String?
+  destination        String?
+  arrivalAt          DateTime?
+  storageStartedAt   DateTime?
+  releasedAt         DateTime?
+  departedAt         DateTime?
+  reeferRequired     Boolean                    @default(false)
+  requiredTemperature Decimal?                  @db.Decimal(5, 2)
+  hazardousClass     String?
+  outOfGauge         Boolean                    @default(false)
+  version            Int                        @default(1)
+  container          Container                  @relation(fields: [containerId], references: [id])
+  vesselVisit        VesselVisit?               @relation(fields: [vesselVisitId], references: [id])
+  statuses           ContainerStatusHistory[]
+  movements          ContainerMovement[]
+  holds              ContainerHold[]
+  occupancy          YardOccupancy?
+  customsDeclaration CustomsDeclaration?
+  reeferReadings      ReeferReading[]
+  invoiceItems        InvoiceItem[]
+  workOrders          OperationalWorkOrder[]
+  gateTransactions    GateTransaction[]
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+  @@index([operationalStatus, category])
+  @@index([customsStatus, paymentStatus])
+  @@index([vesselVisitId])
+}
+
+model ContainerStatusHistory {
+  id               String                     @id @default(cuid())
+  containerVisitId String
+  previousStatus   ContainerOperationalStatus?
+  newStatus        ContainerOperationalStatus
+  operation        String
+  reason           String?
+  changedById      String
+  correlationId    String
+  containerVisit   ContainerVisit             @relation(fields: [containerVisitId], references: [id])
+  createdAt        DateTime                   @default(now())
+  @@index([containerVisitId, createdAt])
+}
+
+model YardBlock {
+  id             String     @id @default(cuid())
+  code           String     @unique
+  name           String
+  category       String
+  maxTier        Int
+  maxWeightKg    Decimal    @db.Decimal(14, 3)
+  reeferPower    Boolean    @default(false)
+  hazardous      Boolean    @default(false)
+  restricted     Boolean    @default(false)
+  distanceToGate Int        @default(0)
+  slots          YardSlot[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model YardSlot {
+  id              String         @id @default(cuid())
+  blockId         String
+  bay             Int
+  row             Int
+  tier            Int
+  code            String         @unique
+  lengthFeet      Int
+  maxWeightKg     Decimal        @db.Decimal(12, 3)
+  reeferPlug      Boolean        @default(false)
+  hazardousAllowed Boolean       @default(false)
+  enabled         Boolean        @default(true)
+  reserved        Boolean        @default(false)
+  block           YardBlock      @relation(fields: [blockId], references: [id])
+  occupancy       YardOccupancy?
+  movementsFrom   ContainerMovement[] @relation("MovementFrom")
+  movementsTo     ContainerMovement[] @relation("MovementTo")
+  @@unique([blockId, bay, row, tier])
+  @@index([blockId, enabled, reserved])
+}
+
+model YardOccupancy {
+  id               String         @id @default(cuid())
+  yardSlotId       String         @unique
+  containerVisitId String         @unique
+  occupiedAt       DateTime       @default(now())
+  yardSlot         YardSlot       @relation(fields: [yardSlotId], references: [id])
+  containerVisit   ContainerVisit @relation(fields: [containerVisitId], references: [id])
+}
+
+model ContainerMovement {
+  id               String         @id @default(cuid())
+  containerVisitId String
+  fromSlotId       String?
+  toSlotId         String?
+  type             String
+  reason           String?
+  confirmedById    String
+  correlationId    String
+  containerVisit   ContainerVisit @relation(fields: [containerVisitId], references: [id])
+  fromSlot         YardSlot?      @relation("MovementFrom", fields: [fromSlotId], references: [id])
+  toSlot           YardSlot?      @relation("MovementTo", fields: [toSlotId], references: [id])
+  createdAt        DateTime       @default(now())
+  @@index([containerVisitId, createdAt])
+}
+
+model ContainerHold {
+  id               String         @id @default(cuid())
+  containerVisitId String
+  type             HoldType
+  status           HoldStatus     @default(ACTIVE)
+  reason           String
+  createdById      String
+  releasedById     String?
+  releasedAt       DateTime?
+  releaseReason    String?
+  containerVisit   ContainerVisit @relation(fields: [containerVisitId], references: [id])
+  createdAt        DateTime       @default(now())
+  @@index([containerVisitId, status])
+}
+
+model CustomsDeclaration {
+  id               String         @id @default(cuid())
+  containerVisitId String         @unique
+  reference        String         @unique
+  status           CustomsStatus  @default(PENDING)
+  submittedAt      DateTime       @default(now())
+  decisionAt       DateTime?
+  officerId        String?
+  inspectionAt     DateTime?
+  notes            String?
+  rejectionReason  String?
+  containerVisit   ContainerVisit @relation(fields: [containerVisitId], references: [id])
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  @@index([status, submittedAt])
+}
+
+model Truck {
+  id           String             @id @default(cuid())
+  plateNumber  String             @unique
+  company      String
+  trailerNumber String?
+  status       String             @default("ACTIVE")
+  appointments TruckAppointment[]
+  gateTransactions GateTransaction[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model Driver {
+  id            String             @id @default(cuid())
+  name          String
+  identityRef   String             @unique
+  licenseNumber String             @unique
+  contactMasked String?
+  appointments  TruckAppointment[]
+  gateTransactions GateTransaction[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+model TruckAppointment {
+  id          String            @id @default(cuid())
+  reference   String            @unique
+  truckId     String
+  driverId    String
+  startsAt    DateTime
+  endsAt      DateTime
+  direction   GateDirection
+  status      AppointmentStatus @default(PENDING)
+  truck       Truck             @relation(fields: [truckId], references: [id])
+  driver      Driver            @relation(fields: [driverId], references: [id])
+  gateTransactions GateTransaction[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  @@index([startsAt, endsAt, status])
+}
+
+model GateTransaction {
+  id               String            @id @default(cuid())
+  verificationId   String            @unique
+  direction        GateDirection
+  containerVisitId String
+  truckId          String
+  driverId         String
+  appointmentId    String?
+  idempotencyKey   String            @unique
+  sealNumber       String?
+  conditionNotes   String?
+  completedById    String
+  completedAt      DateTime          @default(now())
+  containerVisit   ContainerVisit    @relation(fields: [containerVisitId], references: [id])
+  truck            Truck             @relation(fields: [truckId], references: [id])
+  driver           Driver            @relation(fields: [driverId], references: [id])
+  appointment      TruckAppointment? @relation(fields: [appointmentId], references: [id])
+  @@index([direction, completedAt])
+}
+
+model Equipment {
+  id             String                @id @default(cuid())
+  code           String                @unique
+  name           String
+  type           String
+  manufacturer   String?
+  model          String?
+  serialNumber   String?               @unique
+  ratedCapacityKg Decimal?              @db.Decimal(12, 3)
+  location       String?
+  operatingHours Decimal               @default(0) @db.Decimal(12, 2)
+  state          EquipmentState        @default(AVAILABLE)
+  version        Int                   @default(1)
+  assignments    EquipmentAssignment[]
+  maintenance    MaintenanceWorkOrder[]
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  deletedAt      DateTime?
+  @@index([type, state])
+}
+
+model EquipmentAssignment {
+  id          String    @id @default(cuid())
+  equipmentId String
+  workOrderId String?
+  assignedToId String?
+  startsAt    DateTime  @default(now())
+  endsAt      DateTime?
+  active      Boolean   @default(true)
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+  @@index([equipmentId, active])
+}
+
+model MaintenanceWorkOrder {
+  id          String          @id @default(cuid())
+  reference   String          @unique
+  equipmentId String
+  type        String
+  priority    String
+  description String
+  status      WorkOrderStatus @default(PENDING)
+  plannedAt   DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  downtimeMinutes Int?
+  cost        Decimal?        @db.Decimal(14, 2)
+  assignedToId String?
+  equipment   Equipment       @relation(fields: [equipmentId], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  @@index([status, plannedAt])
+}
+
+model OperationalWorkOrder {
+  id               String          @id @default(cuid())
+  reference        String          @unique
+  type             String
+  priority         String
+  containerVisitId String?
+  source           String?
+  destination      String?
+  assignedUserId   String?
+  assignedEquipmentId String?
+  status           WorkOrderStatus @default(PENDING)
+  plannedStart     DateTime?
+  actualStart      DateTime?
+  completedAt      DateTime?
+  notes            String?
+  version          Int             @default(1)
+  containerVisit   ContainerVisit? @relation(fields: [containerVisitId], references: [id])
+  histories        WorkOrderHistory[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  @@index([status, priority])
+}
+
+model WorkOrderHistory {
+  id          String               @id @default(cuid())
+  workOrderId String
+  previousStatus WorkOrderStatus?
+  newStatus   WorkOrderStatus
+  changedById String
+  notes       String?
+  workOrder   OperationalWorkOrder @relation(fields: [workOrderId], references: [id])
+  createdAt   DateTime             @default(now())
+  @@index([workOrderId, createdAt])
+}
+
+model Tariff {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  chargeType  String
+  currency    String   @default("USD")
+  amount      Decimal  @db.Decimal(14, 4)
+  freeDays    Int      @default(0)
+  taxRate     Decimal  @default(0) @db.Decimal(7, 4)
+  activeFrom  DateTime
+  activeTo    DateTime?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  number         String        @unique
+  organizationId String
+  currency       String        @default("USD")
+  status         InvoiceStatus @default(DRAFT)
+  subtotal       Decimal       @db.Decimal(16, 2)
+  taxTotal       Decimal       @db.Decimal(16, 2)
+  total          Decimal       @db.Decimal(16, 2)
+  paidAmount     Decimal       @default(0) @db.Decimal(16, 2)
+  issuedAt       DateTime?
+  dueAt          DateTime?
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  items          InvoiceItem[]
+  payments       Payment[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  @@index([organizationId, status])
+}
+
+model InvoiceItem {
+  id               String          @id @default(cuid())
+  invoiceId        String
+  containerVisitId String?
+  description      String
+  quantity         Decimal         @db.Decimal(12, 3)
+  unitPrice        Decimal         @db.Decimal(14, 4)
+  taxRate          Decimal         @db.Decimal(7, 4)
+  lineTotal        Decimal         @db.Decimal(16, 2)
+  tariffSnapshot   Json
+  invoice          Invoice         @relation(fields: [invoiceId], references: [id])
+  containerVisit   ContainerVisit? @relation(fields: [containerVisitId], references: [id])
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  invoiceId      String
+  reference      String   @unique
+  idempotencyKey String   @unique
+  amount         Decimal  @db.Decimal(16, 2)
+  currency       String
+  method         String
+  receivedById   String
+  receivedAt     DateTime @default(now())
+  voidedAt       DateTime?
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id])
+  @@index([invoiceId, receivedAt])
+}
+
+model ReeferReading {
+  id               String         @id @default(cuid())
+  containerVisitId String
+  temperature      Decimal        @db.Decimal(5, 2)
+  minTemperature   Decimal        @db.Decimal(5, 2)
+  maxTemperature   Decimal        @db.Decimal(5, 2)
+  powerOn          Boolean
+  simulated        Boolean        @default(true)
+  recordedById     String?
+  containerVisit   ContainerVisit @relation(fields: [containerVisitId], references: [id])
+  createdAt        DateTime       @default(now())
+  @@index([containerVisitId, createdAt])
+}
+
+model Notification {
+  id          String               @id @default(cuid())
+  userId      String
+  type        String
+  severity    NotificationSeverity @default(INFO)
+  title       String
+  message     String
+  entityType  String?
+  entityId    String?
+  dedupeKey   String?
+  readAt      DateTime?
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime             @default(now())
+  @@index([userId, readAt, createdAt])
+  @@unique([userId, dedupeKey])
+}
+
+model AuditLog {
+  id               String   @id @default(cuid())
+  userId           String?
+  usernameSnapshot String?
+  rolesSnapshot    Json?
+  action           String
+  entityType       String
+  entityId         String?
+  previousValue    Json?
+  newValue         Json?
+  result           String
+  reason           String?
+  ipAddress        String?
+  requestId        String
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt        DateTime  @default(now())
+  @@index([entityType, entityId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  operation    String
+  requestHash  String
+  responseCode Int
+  responseBody Json
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  @@index([expiresAt])
+}
+
+model OutboxEvent {
+  id             String   @id @default(cuid())
+  aggregateType  String
+  aggregateId    String
+  eventType      String
+  payload        Json
+  organizationId String?
+  occurredAt     DateTime @default(now())
+  processedAt    DateTime?
+  attempts       Int      @default(0)
+  lastError      String?
+  @@index([processedAt, occurredAt])
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  description String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}

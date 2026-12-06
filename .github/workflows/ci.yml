@@ -1,0 +1,35 @@
+name: PORTEX CI
+on:
+  push:
+  pull_request:
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_DB: portex_test, POSTGRES_USER: portex, POSTGRES_PASSWORD: portex_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U portex -d portex_test" --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql://portex:portex_test@localhost:5432/portex_test?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-only-secret-at-least-thirty-two-characters
+      APP_RUNTIME: test
+      RUN_DB_TESTS: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npx prisma migrate deploy --schema backend/prisma/schema.prisma
+      - run: npm run db:seed
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: docker compose config --quiet
