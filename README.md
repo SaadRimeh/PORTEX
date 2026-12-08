@@ -252,3 +252,7 @@ The remaining demonstration extensions are tracked transparently in [PROGRESS.md
 Hazardous segregation, EDI, customs, weighbridge, reefer sensors, OCR/RFID, accounting, PDF generation, and hardware adapters remain simulations or interfaces until real specifications, credentials, devices, and formal acceptance tests are supplied. Application audit records are append-only through the API, but a privileged database administrator can still alter database state.
 
 All names, organizations, vessel calls, container movements, payments, drivers, and operational records in the seed are fictional.
+
+## License
+
+PORTEX is open-source software licensed under the [MIT License](LICENSE).

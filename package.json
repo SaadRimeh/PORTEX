@@ -1,6 +1,7 @@
 {
   "name": "portex",
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "description": "PORTEX Terminal Operating System demonstration",
